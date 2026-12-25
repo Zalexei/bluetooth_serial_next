@@ -124,7 +124,9 @@ class BluetoothSerial {
   ///
   /// A device can come more than once, as its name or signal strength
   /// becomes known. Needs [requestPermissions] with `scan: true`. A new
-  /// scan ends the stream of the previous one.
+  /// scan ends the stream of the previous one. If the scan cannot start,
+  /// the stream ends with a [SerialException]
+  /// ([SerialError.permissionDenied], [SerialError.adapterOff]).
   Stream<BluetoothSerialDevice> discover() {
     late final StreamController<BluetoothSerialDevice> controller;
     controller = StreamController<BluetoothSerialDevice>(
@@ -138,7 +140,9 @@ class BluetoothSerial {
         try {
           await _call(_host.startDiscovery);
         } on SerialException catch (e) {
-          if (_scan == controller) _scan = null;
+          // A newer scan has already ended this stream, or it was cancelled.
+          if (_scan != controller) return;
+          _scan = null;
           controller
             ..addError(e)
             ..close();

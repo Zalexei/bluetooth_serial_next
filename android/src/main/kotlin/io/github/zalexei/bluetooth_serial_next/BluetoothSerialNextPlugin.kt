@@ -85,7 +85,7 @@ class BluetoothSerialNextPlugin : FlutterPlugin, ActivityAware, BluetoothSerialH
         adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
         flutterApi = BluetoothSerialFlutterApi(binding.binaryMessenger)
         permissions = BluetoothPermissions(context)
-        background = Executors.newCachedThreadPool { Thread(it, "bluetooth_serial_next") }
+        background = backgroundExecutor()
         watchdog = Executors.newSingleThreadScheduledExecutor { Thread(it, "bluetooth_serial_next watchdog") }
         context.registerReceiverCompat(
             receiver,

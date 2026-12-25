@@ -1,3 +1,12 @@
+## 0.1.2
+
+* Fixed a crash (`RejectedExecutionException`) when the Flutter engine went
+  away, for example the app's screen was closed, while a port was still
+  connecting. The connection is now closed too, so the device is free again.
+* Fixed an uncaught `StateError` when `discover()` was listened to again
+  before the first scan failed to start (Bluetooth off, no permission).
+* Documented the errors `discover()` ends with.
+
 ## 0.1.1
 
 * Fixed `discover()` never starting a new scan while the listener of the

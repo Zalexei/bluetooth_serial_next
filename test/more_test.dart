@@ -12,6 +12,10 @@ Matcher throwsSerialError(SerialError error) => throwsA(
       isA<SerialException>().having((e) => e.error, 'error', error),
     );
 
+StreamMatcher _emitsSerialError(SerialError error) => emitsError(
+      isA<SerialException>().having((e) => e.error, 'error', error),
+    );
+
 const _esp32 = '94:3C:C6:8C:2F:B6';
 
 class _FailingReset extends FakeHostApi {
@@ -109,6 +113,23 @@ void main() {
 
       expect(host.calls.last, 'cancelDiscovery');
       await first.cancel();
+    });
+
+    test('a replaced scan that cannot start ends quietly', () async {
+      host.discoveryError =
+          PlatformException(code: 'adapter_off', message: 'Bluetooth is off');
+      final errors = <Object>[];
+      var firstDone = false;
+      bt
+          .discover()
+          .listen((_) {}, onError: errors.add, onDone: () => firstDone = true);
+      final second = expectLater(bt.discover(),
+          emitsInOrder([_emitsSerialError(SerialError.adapterOff), emitsDone]));
+      await second;
+      await pumpEventQueue();
+
+      expect(firstDone, isTrue);
+      expect(errors, isEmpty);
     });
 
     test('devices found when nobody scans are dropped', () async {
